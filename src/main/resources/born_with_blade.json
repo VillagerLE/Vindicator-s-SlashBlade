@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "illager": {
+      "mobs": [
+        "minecraft:vindicator"
+      ],
+      "AI_level": 6,
+      "arm_chance": 1.0,
+      "pools": {
+        "rin": 1.0
+      }
+    },
+    "villager": {
+      "mobs": [
+        "guardvillagers:guard"
+      ],
+      "AI_level": 4,
+      "arm_chance": 1.0,
+      "pools": {
+        "ren": 1.0
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "pools": {
+    "all": {
+      "blades": [
+        {
+          "id": "*",
+          "weight": 1.0
+        }
+      ]
+    },
+    "rin": {
+      "blades": [
+        {
+          "id": "slashblade:yamato",
+          "weight": 3.0,
+          "enchantments": {
+            "minecraft:sharpness": 3
+          }
+        },
+        {
+          "id": "slashblade:muramasa",
+          "weight": 1.0
+        }
+      ]
+    },
+    "ren": {
+      "blades": [
+        {
+          "id": "slashblade:rodai_diamond",
+          "weight": 1.0,
+          "enchantments": {
+            "minecraft:sharpness": 3
+          }
+        },
+        {
+          "id": "slashblade:rodai_iron",
+          "weight": 10.0
+        }
+      ]
+    }
+  }
+}

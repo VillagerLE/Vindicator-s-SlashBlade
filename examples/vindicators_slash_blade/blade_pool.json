@@ -1,0 +1,28 @@
+{
+  "pools": {
+    "yamato_only": {
+      "blades": [
+        {
+          "id": "slashblade:yamato",
+          "weight": 1,
+          "enchantments": {
+            "minecraft:sharpness": 5,
+            "minecraft:fire_aspect": 2
+          }
+        }
+      ]
+    },
+    "common": {
+      "blades": [
+        {
+          "id": "slashblade:muramasa",
+          "weight": 3
+        },
+        {
+          "id": "slashblade:sange",
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

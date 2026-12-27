@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "elite": {
+      "mobs": [
+        "minecraft:vindicator"
+      ],
+      "AI_level": 6,
+      "arm_chance": 1,
+      "pools": {
+        "yamato_only": 1
+      }
+    },
+    "patrol": {
+      "mobs": [
+        "minecraft:pillager"
+      ],
+      "AI_level": 2,
+      "arm_chance": 0.5,
+      "pools": {
+        "common": 4,
+        "yamato_only": 1
+      }
+    }
+  }
+}
