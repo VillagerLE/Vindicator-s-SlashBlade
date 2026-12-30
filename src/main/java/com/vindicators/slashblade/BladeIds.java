@@ -30,7 +30,6 @@ public final class BladeIds {
 
     private BladeIds() {}
 
-    // The translation key identifies candidates. Only registry keys can be used in blade_pool.json.
     private static List<ResourceLocation> matches(Level level, ItemStack stack) {
         String key = stack.getCapability(ItemSlashBlade.BLADESTATE)
                 .map(state -> state.getTranslationKey()).orElse("");

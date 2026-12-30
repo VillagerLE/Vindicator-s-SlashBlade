@@ -15,7 +15,6 @@ final class BladeEnchantments {
 
     private BladeEnchantments() {}
 
-    // Update in place so custom fields and unrelated native enchantments survive.
     static void merge(ListTag tags, Map<ResourceLocation, Integer> configured) {
         var remaining = new HashMap<>(configured);
         for (int i = 0; i < tags.size(); i++) {

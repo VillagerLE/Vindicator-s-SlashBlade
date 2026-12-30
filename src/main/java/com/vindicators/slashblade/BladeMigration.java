@@ -15,7 +15,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Import pre-1.2 lists before the loader removes obsolete TOML keys. */
 final class BladeMigration {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -101,7 +100,6 @@ final class BladeMigration {
                 updated.add(key, split);
             }
         }
-        // A former AI-only entry must never start receiving free blades.
         int index = 0;
         for (var entry : legacy.entrySet()) {
             String name;

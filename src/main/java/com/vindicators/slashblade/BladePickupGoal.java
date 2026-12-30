@@ -102,7 +102,6 @@ final class BladePickupGoal extends Goal {
             }
             return;
         }
-        // Recheck the live entity: another mob or a player may have taken it first.
         if (canContinueToUse() && ForgeEventFactory.getMobGriefingEvent(mob.level(), mob)) {
             exchange(target);
         }

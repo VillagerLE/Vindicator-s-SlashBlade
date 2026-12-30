@@ -19,7 +19,6 @@ import java.util.function.DoubleSupplier;
 
 import static com.vindicators.slashblade.VindicatorsSlashBlade.LOGGER;
 
-/** Resolve both files once per reload. Only registry keys are retained between spawns. */
 final class BladePools {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 

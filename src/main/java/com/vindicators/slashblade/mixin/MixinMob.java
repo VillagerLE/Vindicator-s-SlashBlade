@@ -58,7 +58,6 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
         return (Mob) (Object) this;
     }
 
-    // Do not let the vanilla equipment comparison swap a blade back for the dropped weapon.
     @Inject(method = "canReplaceCurrentItem", at = @At("HEAD"), cancellable = true)
     private void vsb$keepEquippedBlade(ItemStack candidate, ItemStack existing, CallbackInfoReturnable<Boolean> cir) {
         Mob mob = vsb$self();
@@ -68,7 +67,6 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
         }
     }
 
-    // Vanilla looting can silently destroy the old weapon before the pickup goal runs.
     @Inject(method = "pickUpItem", at = @At("HEAD"), cancellable = true)
     private void vsb$reserveBladeForPickupGoal(ItemEntity item, CallbackInfo ci) {
         Mob mob = vsb$self();

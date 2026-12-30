@@ -30,6 +30,18 @@ public final class BladePoolChecks {
             var fresh = BladePools.load(dir, Set.of(yamato, iron, diamond,
                     ResourceLocation.tryParse("slashblade:muramasa")), registered);
             BladePools.validate(Files.readString(pools), Files.readString(mobs));
+                var draft = new BladeDraft(Files.readString(pools), Files.readString(mobs)
+                        .replace("minecraft:vindicator" + (char)34, "minecraft:vindicator" + (char)34 + ", " + (char)34 + "minecraft:zombie" + (char)34));
+                draft.renamePool("rin", "test");
+                check(draft.mobs.get(0).equipment().has("test"), "rename references");
+                draft.mobs.get(1).settings().addProperty("AI_level", 2);
+                draft.addPool("new");
+                draft.addMob("minecraft:husk");
+                draft.deletePool("test");
+                check(!draft.mobs.get(0).equipment().has("test"), "remove references");
+                var savedDraft = new BladeDraft(draft.blades(), draft.rules());
+                check(savedDraft.mobs.size() == 4 && savedDraft.mobs.get(0).settings().get("AI_level").getAsInt() == 6
+                        && savedDraft.mobs.get(1).settings().get("AI_level").getAsInt() == 2, "split shared group");
             check(fresh.get(mob).rollPool(() -> 0).pick(() -> 0).id().equals(yamato), "rin");
             check(fresh.get(ResourceLocation.tryParse("guardvillagers:guard")).rollPool(() -> 0)
                     .pick(() -> 0.5).id().equals(iron), "ren");

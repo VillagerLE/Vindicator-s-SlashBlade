@@ -43,7 +43,6 @@ public final class BladerEventHandler {
         }
     }
 
-    // Distinguish our own goal from those other SBR Core add-ons may have installed.
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static final class BladerSlashGoal extends SimpleSlashGoal {
         BladerSlashGoal(PathfinderMob mob, BladerLevelSettings settings) {

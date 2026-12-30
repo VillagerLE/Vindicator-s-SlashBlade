@@ -78,7 +78,6 @@ public final class BladeEquipmentService {
         BladePools.Table<BladePools.Choice> pool = rule.rollPool(mob.getRandom()::nextDouble);
         if (pool == null) return;
         Registry<SlashBladeDefinition> registry = SlashBlade.getSlashBladeDefinitionRegistry(mob.level());
-        // Add-ons may cancel getBlade(). Retry only within the chosen pool.
         for (int attempt = 0; attempt < 20; attempt++) {
             BladePools.Choice choice = pool.pick(mob.getRandom()::nextDouble);
             SlashBladeDefinition definition = registry.get(choice.id());
