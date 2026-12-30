@@ -2,18 +2,14 @@
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "mixins": [
-    "ItemEntityAccessor",
-    "MixinTargetSelector",
     "MixinItemSlashBlade",
     "MixinMob",
-    "MixinSimpleSlashGoal",
     "MixinSummonedSword",
     "MixinTargetingConditions",
     "MixinEntityRiding",
     "MixinSlashBladeProjectile"
   ],
   "package": "com.vindicators.slashblade.mixin",
-  "refmap": "vindicators_slash_blade.refmap.json",
   "required": true,
   "client": [
     "MixinHumanoidModel",

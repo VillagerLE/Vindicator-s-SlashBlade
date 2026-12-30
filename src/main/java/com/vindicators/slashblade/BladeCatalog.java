@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import java.nio.file.*;
 import java.io.IOException;
 import java.util.*;
@@ -28,8 +28,20 @@ final class BladeCatalog {
                 registry.entrySet().forEach(e -> blades.put(e.getKey().location().toString(),
                         translate(e.getValue().getTranslationKey()))));
         }
-        net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS.getEntries().forEach(e ->
-                enchants.put(e.getKey().location().toString(), translate(e.getValue().getDescriptionId())));
+        if (level != null) {
+            level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .entrySet().forEach(e -> enchants.put(e.getKey().location().toString(),
+                            e.getValue().description().getString()));
+        } else {
+            var vanilla = net.minecraft.server.packs.repository.ServerPacksSource.createVanillaPackSource();
+            vanilla.listResources(net.minecraft.server.packs.PackType.SERVER_DATA, "minecraft", "enchantment",
+                    (id, stream) -> {
+                        if (id.getPath().endsWith(".json")) {
+                            String path = id.getPath().substring(12, id.getPath().length() - 5);
+                            enchants.put("minecraft:" + path, translate("enchantment.minecraft." + path));
+                        }
+                    });
+        }
         boolean scanBlades = blades.size() == 1;
         if (scanBlades || level == null) {
             for (var mod : ModList.get().getModFiles()) {
@@ -38,7 +50,7 @@ final class BladeCatalog {
                 try (var namespaces = Files.list(data)) {
                     namespaces.forEach(ns -> {
                         if (scanBlades) scan(ns, "slashblade/named_blades", blades);
-                        
+                        if (level == null) scan(ns, "enchantment", enchants);
                     });
                 } catch (IOException | RuntimeException ex) {
                     LogUtils.getLogger().warn("Cannot list {}", data, ex);

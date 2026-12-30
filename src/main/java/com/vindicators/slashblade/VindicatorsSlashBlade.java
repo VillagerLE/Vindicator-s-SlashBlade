@@ -1,10 +1,10 @@
 package com.vindicators.slashblade;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLPaths;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.IOException;
@@ -37,7 +37,7 @@ public class VindicatorsSlashBlade {
         return MODID + "/" + name;
     }
 
-    public VindicatorsSlashBlade() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC, prepareConfig());
+    public VindicatorsSlashBlade(ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC, prepareConfig());
     }
 }

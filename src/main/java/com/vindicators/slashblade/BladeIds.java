@@ -1,7 +1,7 @@
 package com.vindicators.slashblade;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import mods.flammpfeil.slashblade.item.ItemSlashBlade;
+import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
 import mods.flammpfeil.slashblade.registry.slashblade.SlashBladeDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -10,28 +10,26 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.List;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-@Mod.EventBusSubscriber(modid = VindicatorsSlashBlade.MODID)
+@EventBusSubscriber(modid = VindicatorsSlashBlade.MODID)
 public final class BladeIds {
     private static final int PAGE_SIZE = 8;
 
     private BladeIds() {}
 
     private static List<ResourceLocation> matches(Level level, ItemStack stack) {
-        String key = stack.getCapability(ItemSlashBlade.BLADESTATE)
+        String key = BladeStateAccess.of(stack)
                 .map(state -> state.getTranslationKey()).orElse("");
         if (key.isBlank()) return List.of();
         return level.registryAccess().registry(SlashBladeDefinition.REGISTRY_KEY)
@@ -56,9 +54,7 @@ public final class BladeIds {
                 .then(literal("enchants").executes(context -> {
                     var player = context.getSource().getPlayerOrException();
                     var stack = player.getMainHandItem();
-                    var tags = stack.getItem() instanceof EnchantedBookItem
-                            ? EnchantedBookItem.getEnchantments(stack) : stack.getEnchantmentTags();
-                    String json = BladeEnchantments.export(tags, ForgeRegistries.ENCHANTMENTS.getKeys());
+                    String json = BladeEnchantments.export(stack);
                     if (json.isEmpty()) {
                         context.getSource().sendFailure(Component.translatable("vsb.no_enchantments"));
                         return 0;

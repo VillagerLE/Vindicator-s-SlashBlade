@@ -2,12 +2,12 @@ package com.vindicators.slashblade;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.mrqx.sbr_core.entity.ai.goal.SimpleSlashGoal;
 
-@Mod.EventBusSubscriber(modid = VindicatorsSlashBlade.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = VindicatorsSlashBlade.MODID)
 public final class BladerEventHandler {
     private static final String BORN_WITH_BLADE_GRANTED = "vindicators_slash_blade:born_with_blade_granted";
 

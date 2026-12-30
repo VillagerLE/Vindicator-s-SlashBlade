@@ -107,7 +107,7 @@ final class BladePicker extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double delta) {
+    public boolean mouseScrolled(double x, double y, double horizontal, double delta) {
         if (options == null) return false;
         move(delta > 0 ? -1 : 1);
         return true;
@@ -118,7 +118,7 @@ final class BladePicker extends Screen {
 
     @Override
     public void render(GuiGraphics g, int x, int y, float partial) {
-        renderBackground(g);
+        
         super.render(g, x, y, partial);
         g.drawCenteredString(font, title, width / 2, options == null ? height / 2 - 40 : 11, 0xffffff);
         if (options != null) {

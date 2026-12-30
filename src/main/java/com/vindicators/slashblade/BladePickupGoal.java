@@ -1,6 +1,5 @@
 package com.vindicators.slashblade;
 
-import com.vindicators.slashblade.mixin.ItemEntityAccessor;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
@@ -10,7 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -34,14 +33,15 @@ final class BladePickupGoal extends Goal {
         if (held.isEmpty()) return Config.PICKUP_BLADE_EMPTY_HANDED.get();
         if (held.getItem() instanceof ItemSlashBlade || !Config.REPLACE_WEAPON_WITH_BLADE.get()) return false;
         return held.getItem() instanceof ProjectileWeaponItem
-                || held.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(Attributes.ATTACK_DAMAGE);
+                || held.getAttributeModifiers().modifiers().stream().anyMatch(entry ->
+                        entry.slot().test(EquipmentSlot.MAINHAND) && entry.attribute().equals(Attributes.ATTACK_DAMAGE));
     }
 
     private boolean eligible(ItemEntity item, double radius) {
         if (!item.isAlive() || item.level() != mob.level() || item.hasPickUpDelay()
                 || item.getItem().isEmpty() || !(item.getItem().getItem() instanceof ItemSlashBlade)
                 || mob.distanceToSqr(item) > radius * radius) return false;
-        UUID owner = ((ItemEntityAccessor) item).vsb$getTarget();
+        UUID owner = item.getTarget();
         return owner == null || owner.equals(mob.getUUID());
     }
 
@@ -57,7 +57,7 @@ final class BladePickupGoal extends Goal {
         nextScan = now + 10 + mob.getRandom().nextInt(6);
         double radius = Config.BLADE_PICKUP_RADIUS.get();
         if (radius <= 0 || !BladerManager.isBlader(mob) || !canEquip()
-                || !ForgeEventFactory.getMobGriefingEvent(mob.level(), mob)) return false;
+                || !EventHooks.canEntityGrief(mob.level(), mob)) return false;
 
         var nearby = mob.level().getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(radius),
                 item -> eligible(item, radius));
@@ -102,7 +102,7 @@ final class BladePickupGoal extends Goal {
             }
             return;
         }
-        if (canContinueToUse() && ForgeEventFactory.getMobGriefingEvent(mob.level(), mob)) {
+        if (canContinueToUse() && EventHooks.canEntityGrief(mob.level(), mob)) {
             exchange(target);
         }
         target = null;

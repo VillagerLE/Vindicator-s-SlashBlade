@@ -3,7 +3,7 @@ package com.vindicators.slashblade.mixin;
 import com.vindicators.slashblade.BladerLevelSettings;
 import com.vindicators.slashblade.BladerManager;
 import com.vindicators.slashblade.Config;
-import mods.flammpfeil.slashblade.capability.slashblade.CapabilitySlashBlade;
+import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
 import mods.flammpfeil.slashblade.item.ItemSlashBlade;
 import mods.flammpfeil.slashblade.util.TargetSelector;
 import net.minecraft.nbt.CompoundTag;
@@ -14,14 +14,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.ForgeMod;
-import net.mrqx.sbr_core.animation.VanillaConvertedVmdAnimation;
+import net.mrqx.sbr_core.animation.ISlashEntityAnimation;
 import net.mrqx.sbr_core.entity.ISlashBladeEntity;
 import net.mrqx.sbr_core.entity.ai.goal.SimpleMirageBladeGoal;
 import net.mrqx.sbr_core.utils.JustSlashArtManager;
@@ -44,7 +44,7 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
 
     @Unique
     @Nullable
-    private VanillaConvertedVmdAnimation vsb$currentAnimation;
+    private ISlashEntityAnimation vsb$currentAnimation;
 
     @Unique
     @Nullable
@@ -81,20 +81,17 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
     }
 
     @Inject(method = "createMobAttributes", at = @At("RETURN"))
-    private static void vsb$addEntityReach(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-        cir.getReturnValue().add(ForgeMod.ENTITY_REACH.get());
+    private static void vsb$addSweepingAttribute(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
+        cir.getReturnValue().add(Attributes.SWEEPING_DAMAGE_RATIO);
     }
 
     @Override
-    public void setCurrentAnimation(@Nullable VanillaConvertedVmdAnimation animation) {
+    public void setCurrentAnimation(@Nullable ISlashEntityAnimation animation) {
         this.vsb$currentAnimation = animation;
-        if (this.vsb$currentAnimation != null) {
-            this.vsb$currentAnimation.play();
-        }
     }
 
     @Override
-    public @Nullable VanillaConvertedVmdAnimation getCurrentAnimation() {
+    public @Nullable ISlashEntityAnimation getCurrentAnimation() {
         return this.vsb$currentAnimation;
     }
 
@@ -114,11 +111,16 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
     }
 
     @Override
+    public boolean useUpperSlashJump() {
+        return BladerLevelSettings.byLevel(BladerManager.getLevel(this.vsb$self().getType())).canUseUpperSlashJump();
+    }
+
+    @Override
     public List<Entity> processTargetList(Level world, LivingEntity attacker, AABB aabb, double reach, List<Entity> originalTargetList) {
         List<Entity> targetList = new ArrayList<>(originalTargetList);
         targetList.removeIf(entity -> BladerManager.isFriendly(attacker, entity));
 
-        attacker.getMainHandItem().getCapability(CapabilitySlashBlade.BLADESTATE).ifPresent(state -> {
+        BladeStateAccess.of(attacker.getMainHandItem()).ifPresent(state -> {
             Entity target = state.getTargetEntity(world);
             if (target != null) {
                 targetList.add(target);
@@ -130,15 +132,10 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
         return targetList;
     }
 
-    @Override
-    public boolean useUpperSlashJump() {
-        return BladerLevelSettings.byLevel(BladerManager.getLevel(this.vsb$self().getType())).canUseUpperSlashJump();
-    }
-
     @Inject(method = "isWithinMeleeAttackRange(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
     private void vsb$bladeReach(LivingEntity entity, CallbackInfoReturnable<Boolean> cir) {
         Mob mob = this.vsb$self();
-        if (mob.getMainHandItem().getCapability(CapabilitySlashBlade.BLADESTATE).isPresent()) {
+        if (BladeStateAccess.of(mob.getMainHandItem()).isPresent()) {
             double reach = TargetSelector.getResolvedReach(mob);
             cir.setReturnValue(mob.distanceTo(entity) < reach * reach);
         }
@@ -151,7 +148,7 @@ public abstract class MixinMob implements ISlashBladeEntity, RangedAttackMob {
         if (mob.level().isClientSide()) {
             if (this.vsb$currentAnimation != null) {
                 this.vsb$currentAnimation.tick();
-                if (!this.vsb$currentAnimation.isActive() && this.vsb$currentAnimation.getCurrentTick() > 0) {
+                if (!this.vsb$currentAnimation.isActive()) {
                     this.vsb$currentAnimation = null;
                 }
             }

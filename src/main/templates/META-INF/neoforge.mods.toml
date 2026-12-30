@@ -9,16 +9,19 @@ license="${mod_license}"
     description='''${mod_description}'''
     logoFile="verjer.png"
 
+[[mixins]]
+    config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
-    modId="forge"
-    mandatory=true
-    versionRange="${forge_version_range}"
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
-    mandatory=true
+    type="required"
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
@@ -40,6 +43,6 @@ license="${mod_license}"
 [[dependencies.${mod_id}]]
     modId="playeranimator"
     mandatory=true
-    versionRange="${player_animation_version_range}"
+    versionRange="[2.0.4+1.21.1,)"
     ordering="NONE"
     side="BOTH"

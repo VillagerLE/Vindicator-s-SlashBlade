@@ -114,7 +114,7 @@ public final class BladeConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double delta) {
+    public boolean mouseScrolled(double x, double y, double horizontal, double delta) {
         return scroll(delta > 0 ? -1 : 1);
     }
 
@@ -364,7 +364,7 @@ public final class BladeConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int x, int y, float partial) {
-        renderBackground(g);
+
         super.render(g, x, y, partial);
         g.drawCenteredString(font, title, width / 2, 10, 0xffffff);
         if (page == 0) {

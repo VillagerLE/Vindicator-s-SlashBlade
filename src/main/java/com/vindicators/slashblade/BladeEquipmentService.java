@@ -11,17 +11,17 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.io.IOException;
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = VindicatorsSlashBlade.MODID)
+@EventBusSubscriber(modid = VindicatorsSlashBlade.MODID)
 public final class BladeEquipmentService {
     private static volatile Map<ResourceLocation, BladePools.Rule> rules = Map.of();
 
@@ -51,7 +51,7 @@ public final class BladeEquipmentService {
                     .registryOrThrow(SlashBladeDefinition.REGISTRY_KEY);
             var previous = rules;
             rules = BladePools.load(VindicatorsSlashBlade.directory(), registry.keySet(),
-                    ForgeRegistries.ENCHANTMENTS.getKeys());
+                    server.registryAccess().registryOrThrow(Registries.ENCHANTMENT).keySet());
             if (server.overworld() != null) {
                 for (var level : server.getAllLevels()) {
                     for (var entity : level.getAllEntities()) {
@@ -82,12 +82,10 @@ public final class BladeEquipmentService {
             BladePools.Choice choice = pool.pick(mob.getRandom()::nextDouble);
             SlashBladeDefinition definition = registry.get(choice.id());
             if (definition == null) continue;
-            ItemStack blade = definition.getBlade();
+            ItemStack blade = definition.getBlade(mob.registryAccess());
             if (blade != null && !blade.isEmpty()) {
                 if (!choice.enchantments().isEmpty()) {
-                    var tags = blade.getEnchantmentTags();
-                    BladeEnchantments.merge(tags, choice.enchantments());
-                    blade.getOrCreateTag().put(ItemStack.TAG_ENCH, tags);
+                    BladeEnchantments.merge(blade, choice.enchantments(), mob.registryAccess());
                 }
                 mob.setDropChance(EquipmentSlot.MAINHAND, Config.BLADE_DROP_CHANCE.get().floatValue());
                 mob.setItemInHand(InteractionHand.MAIN_HAND, blade);

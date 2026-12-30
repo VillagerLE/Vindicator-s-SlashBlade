@@ -1,7 +1,5 @@
 package com.vindicators.slashblade;
 
-import net.minecraft.nbt.ListTag;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
@@ -142,13 +140,7 @@ public final class BladePoolChecks {
             check(levels.equals(Map.of(sharpness, 7, modded, 2)), "modded enchant and invalid entries");
             check(variant.get(ResourceLocation.tryParse("minecraft:pillager")).rollPool(() -> 0)
                     .pick(() -> 0).enchantments().isEmpty(), "out of range");
-            var tags = new ListTag();
-            tags.add(EnchantmentHelper.storeEnchantment(fire, 1));
-            tags.add(EnchantmentHelper.storeEnchantment(sharpness, 2));
-            tags.getCompound(1).putString("extra", "kept");
-            BladeEnchantments.merge(tags, levels);
-            check(tags.size() == 3 && tags.getCompound(1).getString("extra").equals("kept"), "merge");
-            String json = BladeEnchantments.export(tags, registered);
+            String json = BladeEnchantments.format(Map.of(sharpness, 7, modded, 2, fire, 1));
             check(json.equals("""
                     "enchantments": {"apotheosis:bane_of_illagers":2,"minecraft:fire_aspect":1,"minecraft:sharpness":7}
                     """.trim()), "export");
